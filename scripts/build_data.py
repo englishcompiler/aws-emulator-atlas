@@ -116,7 +116,10 @@ print("services", len(services), file=sys.stderr)
 manifest = {}
 for line in open(os.path.join(SUITE, "manifest.jsonl")):
     r = json.loads(line)
-    manifest[r["check_id"]] = r
+    # suite >= 1.0.2 also lists wire fixtures (keyed by fixture_id, no
+    # check_id); only behavioral checks are joined against score units
+    if "check_id" in r:
+        manifest[r["check_id"]] = r
 
 # ---------------------------------------------------------------- scores
 def load_scores(tag):

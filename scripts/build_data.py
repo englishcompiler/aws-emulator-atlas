@@ -51,12 +51,14 @@ def walk_ops(shapes, sid, seen=None):
 # ---------------------------------------------------------------- services
 services = {}  # shape id -> record
 for crate in sorted(glob.glob(os.path.join(EMU, "services/service-*"))):
-    models = glob.glob(os.path.join(crate, "smithy-model/*.json"))
-    if not models:
-        continue
-    model = json.load(open(models[0]))
-    shapes = model["shapes"]
-    svc_ids = [k for k, v in shapes.items() if v["type"] == "service"]
+    # some crates also carry local-additions.json (no service shape); glob
+    # order is filesystem-dependent, so pick the model that defines the service
+    shapes, svc_ids = {}, []
+    for m in sorted(glob.glob(os.path.join(crate, "smithy-model/*.json"))):
+        shapes = json.load(open(m))["shapes"]
+        svc_ids = [k for k, v in shapes.items() if v["type"] == "service"]
+        if svc_ids:
+            break
     if not svc_ids:
         continue
     sid = svc_ids[0]
